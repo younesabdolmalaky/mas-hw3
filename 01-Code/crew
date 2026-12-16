@@ -1,0 +1,18 @@
+#!/bin/sh
+# Run from this project, independently of the caller's current directory.
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$here"
+if [ -x .venv/bin/python ]; then
+  py="$here/.venv/bin/python"
+elif [ -f "$here/../../work/venv/pyvenv.cfg" ] && [ -d "$here/../../work/retrieval/jina-v2-code" ]; then
+  py="$here/../../work/venv/bin/python"
+  : "${PRCREW_EMBED_DIR:=$here/../../work/retrieval/jina-v2-code}"
+  export PRCREW_EMBED_DIR
+else
+  py=python3
+fi
+if [ -z "${PRCREW_EMBED_DIR:-}" ] && [ -d "$here/.cache/prcrew/jina-v2-code" ]; then
+  export PRCREW_EMBED_DIR="$here/.cache/prcrew/jina-v2-code"
+fi
+exec "$py" -IB -c 'import sys;sys.path.insert(0,sys.argv.pop(1)); from prcrew.cli import main; main()' "$here/src" "$@"

@@ -1,0 +1,47 @@
+{
+  "before": {
+    "counts": {
+      "passed": 20
+    },
+    "passed": true,
+    "returncode": 0,
+    "sandbox": "macos"
+  },
+  "baseline_probe": {
+    "counts": {
+      "failed": 1,
+      "passed": 20
+    },
+    "passed": false,
+    "returncode": 1,
+    "sandbox": "macos"
+  },
+  "after": {
+    "counts": {
+      "passed": 20
+    },
+    "passed": true,
+    "returncode": 0,
+    "sandbox": "macos"
+  },
+  "with_probe": {
+    "counts": {
+      "passed": 21
+    },
+    "passed": true,
+    "returncode": 0,
+    "sandbox": "macos"
+  },
+  "paths": [
+    "src/taskflow/cache.py",
+    "src/taskflow/runner.py"
+  ],
+  "oracle": {
+    "passed": true,
+    "output": "passed",
+    "sandbox": "macos",
+    "returncode": 0,
+    "duration_s": 0.251
+  },
+  "passed": true
+}

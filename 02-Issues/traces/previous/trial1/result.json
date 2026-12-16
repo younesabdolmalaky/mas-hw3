@@ -1,0 +1,23 @@
+{
+  "located": true,
+  "valid_patch": false,
+  "public_passed": false,
+  "oracle_passed": null,
+  "reproduced": false,
+  "accepted": false,
+  "trace": "trace.jsonl",
+  "repo": "repo",
+  "status": "blocked",
+  "rounds": 0,
+  "paths": [],
+  "candidates": [
+    "src/taskflow/runner.py",
+    "src/taskflow/models.py",
+    "src/taskflow/hooks.py"
+  ],
+  "location_check": "candidate_only",
+  "error": "No usable model JSON after retry",
+  "tokens": 12071,
+  "calls": 3,
+  "trace_sha256": "cfacc49fa8563e3a626ad729049a761955d321d61a25252ffab231ae1e5e4319"
+}

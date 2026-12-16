@@ -1,0 +1,197 @@
+diff --git a/src/taskflow/models.py b/src/taskflow/models.py
+--- a/src/taskflow/models.py
++++ b/src/taskflow/models.py
+@@ -64,6 +64,7 @@
+     tags: list[str] = field(default_factory=list)
+     timeout_s: Optional[float] = None
+     description: str = ""
++    when: Optional[str] = None
+ 
+     def __post_init__(self) -> None:
+         if not self.name or not self.name.strip():
+diff --git a/src/taskflow/parser.py b/src/taskflow/parser.py
+--- a/src/taskflow/parser.py
++++ b/src/taskflow/parser.py
+@@ -55,6 +55,7 @@
+             tags=list(current_fields.get("tags", [])),
+             timeout_s=current_fields.get("timeout_s"),
+             description=str(current_fields.get("description", "")),
++            when=current_fields.get("when"),
+         )
+         tasks[current_task_name] = spec
+         current_task_name = None
+@@ -73,10 +74,11 @@
+             continue
+ 
+         if stripped.startswith("meta ") and current_task_name is None:
+-            assignment = stripped[len("meta ") :].strip()
++            assignment = stripped[len("meta ") :]
++            assignment = assignment.strip()
+             if "=" not in assignment:
+                 raise WorkflowParseError(
+-                    f"Line {line_no}: invalid meta syntax '{stripped}', expected 'meta key=value'."
++                    f"Line {line_no}: invalid meta syntax '{stripped}', expected 'meta key=value'.",
+                 )
+             key, val = assignment.split("=", 1)
+             metadata[key.strip()] = _coerce_value(val)
+@@ -100,7 +102,7 @@
+             assignment = stripped[len("param ") :].strip()
+             if "=" not in assignment:
+                 raise WorkflowParseError(
+-                    f"Line {line_no}: invalid param syntax '{stripped}', expected 'param key=value'."
++                    f"Line {line_no}: invalid param syntax '{stripped}', expected 'param key=value'.",
+                 )
+             key, val = assignment.split("=", 1)
+             current_fields["params"][key.strip()] = _coerce_value(val)
+@@ -139,6 +141,8 @@
+             current_fields["cacheable"] = bool(_coerce_value(field_val))
+         elif field_name == "description":
+             current_fields["description"] = field_val
++        elif field_name == "when":
++            current_fields["when"] = field_val
+         else:
+             raise WorkflowParseError(
+                 f"Line {line_no}: unknown task attribute '{field_name}'."
+@@ -179,6 +183,7 @@
+                     tags=item.get("tags", []),
+                     timeout_s=item.get("timeout_s"),
+                     description=item.get("description", ""),
++                    when=item.get("when"),
+                 )
+             )
+         return wf
+diff --git a/src/taskflow/runner.py b/src/taskflow/runner.py
+--- a/src/taskflow/runner.py
++++ b/src/taskflow/runner.py
+@@ -19,6 +19,7 @@
+ )
+ from taskflow.scheduler import ExecutionScheduler
+ 
++
+ TaskHandler = Callable[[Dict[str, Any], Dict[str, Any]], Any]
+ 
+ 
+@@ -40,6 +41,19 @@
+     def register(self, command_name: str, handler: TaskHandler) -> None:
+         """Register a callable handler for a command name."""
+         self.registry[command_name] = handler
++
++    def _coerce_value(self, value: str) -> Any:
++        """Coerce string values to common types for comparison."""
++        if value.lower() == "true":
++            return True
++        if value.lower() == "false":
++            return False
++        try:
++            if "." in value:
++                return float(value)
++            return int(value)
++        except ValueError:
++            return value
+ 
+     def _execute_with_retries(
+         self,
+@@ -104,18 +118,91 @@
+         results: Dict[str, TaskResult],
+     ) -> TaskResult:
+         """Execute, cache-hit, or skip a single task node."""
+-        failed_deps = [
+-            dep
+-            for dep in upstream_names
+-            if results[dep].status not in (TaskStatus.SUCCESS, TaskStatus.CACHED)
+-        ]
+-        if failed_deps:
+-            return TaskResult(
+-                task_name=task.name,
+-                status=TaskStatus.SKIPPED,
+-                error=f"Skipped due to upstream failure: {', '.join(failed_deps)}",
+-                attempts=0,
+-            )
++        # Handle 'when' directive logic
++        if task.when is not None:
++            if task.when == "always":
++                # Run regardless of upstream status
++                pass
++            elif task.when == "on_failure":
++                # Run only if at least one upstream failed
++                has_failure = any(
++                    results[dep].status == TaskStatus.FAILED for dep in upstream_names
++                )
++                if not has_failure:
++                    return TaskResult(
++                        task_name=task.name,
++                        status=TaskStatus.SKIPPED,
++                        error="Skipped: 'on_failure' condition not met.",
++                        attempts=0,
++                    )
++            elif task.when.startswith("upstream."):
++                # Format: upstream.<dep_name> == <value>
++                try:
++                    parts = task.when.split(" == ")
++                    if len(parts) != 2:
++                        raise ValueError("Invalid 'when' format")
++                    
++                    condition_path = parts[0]  # upstream.name
++                    target_val_str = parts[1]
++                    
++                    if not condition_path.startswith("upstream."):
++                        raise ValueError("Condition must start with 'upstream.'")
++                    
++                    dep_name = condition_path.split(".")[1]
++                    if dep_name not in upstream_names:
++                        raise ValueError(f"Dependency {dep_name} not in upstream")
++                    
++                    # If any upstream failed/skipped, skip this task
++                    if any(
++                        results[dep].status not in (TaskStatus.SUCCESS, TaskStatus.CACHED)
++                        for dep in upstream_names
++                    ):
++                        return TaskResult(
++                            task_name=task.name,
++                            status=TaskStatus.SKIPPED,
++                            error="Skipped: upstream dependency failed or was skipped.",
++                            attempts=0,
++                        )
++                    
++                    actual_val = results[dep_name].output
++                    expected_val = self._coerce_value(target_val_str)
++                    
++                    if actual_val != expected_val:
++                        return TaskResult(
++                            task_name=task.name,
++                            status=TaskStatus.SKIPPED,
++                            error=f"Skipped: condition '{task.when}' not met.",
++                            attempts=0,
++                        )
++                except Exception as e:
++                    return TaskResult(
++                        task_name=task.name,
++                        status=TaskStatus.FAILED,
++                        error=f"Error evaluating 'when' directive: {e}",
++                        attempts=0,
++                    )
++            else:
++                # Fallback for unknown 'when' strings
++                return TaskResult(
++                    task_name=task.name,
++                    status=TaskStatus.FAILED,
++                    error=f"Unknown 'when' directive: {task.when}",
++                    attempts=0,
++                )
++        else:
++            # Default behavior: skip if any direct upstream dependency did not succeed/cache
++            failed_deps = [
++                dep
++                for dep in upstream_names
++                if results[dep].status not in (TaskStatus.SUCCESS, TaskStatus.CACHED)
++            ]
++            if failed_deps:
++                return TaskResult(
++                    task_name=task.name,
++                    status=TaskStatus.SKIPPED,
++                    error=f"Skipped due to upstream failure: {', '.join(failed_deps)}",
++                    attempts=0,
++                )
+ 
+         upstream_outputs = {dep: results[dep].output for dep in upstream_names}
+ 

@@ -1,0 +1,28 @@
+{
+  "located": true,
+  "valid_patch": true,
+  "public_passed": true,
+  "oracle_passed": null,
+  "reproduced": true,
+  "accepted": true,
+  "trace": "trace.jsonl",
+  "repo": "repo",
+  "status": "verified",
+  "rounds": 1,
+  "paths": [
+    "src/taskflow/models.py",
+    "src/taskflow/parser.py",
+    "src/taskflow/runner.py"
+  ],
+  "candidates": [
+    "src/taskflow/models.py",
+    "src/taskflow/parser.py",
+    "src/taskflow/runner.py"
+  ],
+  "location_check": "candidate_only",
+  "title": "ISSUE-07: Add conditional task execution (`when:` directive)",
+  "commit": "119505a06d7526182a3982cb96a087e972bb95b8",
+  "tokens": 27235,
+  "calls": 6,
+  "trace_sha256": "d45afa49af2adac422857df50d7458397f49592259c401959fdc6a5ba82880ad"
+}
