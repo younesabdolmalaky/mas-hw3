@@ -1,0 +1,26 @@
+{
+  "located": true,
+  "valid_patch": true,
+  "public_passed": true,
+  "oracle_passed": null,
+  "reproduced": true,
+  "accepted": true,
+  "trace": "trace.jsonl",
+  "repo": "repo",
+  "status": "verified",
+  "rounds": 1,
+  "paths": [
+    "src/taskflow/runner.py"
+  ],
+  "candidates": [
+    "src/taskflow/runner.py",
+    "src/taskflow/hooks.py",
+    "src/taskflow/models.py"
+  ],
+  "location_check": "labeled",
+  "title": "fix max_retries to allow N+1 total attempts",
+  "commit": "04089bb2dbc058b7fbdb7a9289393c4aab7ad0fc",
+  "tokens": 10569,
+  "calls": 3,
+  "trace_sha256": "ed9a3adad1a0fd6972d5ad8476285ac66068948fda7d218329605dce23065f2f"
+}

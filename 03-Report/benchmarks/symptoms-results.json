@@ -1,0 +1,570 @@
+{
+  "lexical": {
+    "graph": {
+      "files": 28,
+      "nodes": 432,
+      "edges": 1321,
+      "chunks": 167,
+      "graph_enabled": false,
+      "edge_types": {
+        "import": 133,
+        "read": 886,
+        "call": 295,
+        "inherits": 7
+      },
+      "parse_errors": [],
+      "embeddings_active": false,
+      "fallback": "disabled",
+      "embedding_stats": {}
+    },
+    "files": 13,
+    "file_hits_at_3": 4,
+    "file_hits_at_5": 7,
+    "symbols": 5,
+    "symbol_hits_at_5": 1,
+    "details": [
+      {
+        "query": "A transient error exhausts the allowed attempts one invocation too early",
+        "files": {
+          "runner.py": 1
+        },
+        "symbols": {
+          "_execute_with_retries": 1
+        },
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/config.py",
+          "src/taskflow/serializers.py",
+          "src/taskflow/models.py",
+          "src/taskflow/reporter.py"
+        ]
+      },
+      {
+        "query": "Repeated executions reuse an outdated answer after changing arguments or a dependency's value",
+        "files": {
+          "cache.py": null,
+          "runner.py": 7
+        },
+        "symbols": {
+          "compute_key": null,
+          "_run_single_task": null
+        },
+        "first_five": [
+          "src/taskflow/cli.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/graph.py",
+          "tests/test_cache.py",
+          "src/taskflow/models.py"
+        ]
+      },
+      {
+        "query": "Preview which jobs would execute without invoking handlers, then emit a machine-readable summary from the command line",
+        "files": {
+          "cli.py": 12,
+          "reporter.py": 3,
+          "runner.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/hooks.py",
+          "src/taskflow/reporter.py",
+          "src/taskflow/serializers.py",
+          "src/taskflow/graph.py"
+        ]
+      },
+      {
+        "query": "A dependency diamond where two branches meet at a single child is incorrectly diagnosed as circular",
+        "files": {
+          "graph.py": 5
+        },
+        "symbols": {
+          "detect_cycles": null
+        },
+        "first_five": [
+          "src/taskflow/models.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/cache.py",
+          "src/taskflow/graph.py"
+        ]
+      },
+      {
+        "query": "A trailing hash remark becomes part of the command value and repeated task names silently replace earlier ones",
+        "files": {
+          "parser.py": 9
+        },
+        "symbols": {
+          "parse_workflow": 12
+        },
+        "first_five": [
+          "src/taskflow/reporter.py",
+          "tests/test_cache.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/registry.py",
+          "src/taskflow/models.py"
+        ]
+      },
+      {
+        "query": "Simultaneous workers leak nested mutable state and return items in unpredictable order; shared storage races",
+        "files": {
+          "runner.py": 2,
+          "cache.py": 5
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/graph.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/config.py",
+          "src/taskflow/parser.py",
+          "src/taskflow/cache.py"
+        ]
+      },
+      {
+        "query": "Allow a workflow step to depend on whether a predecessor failed, and validate its condition expression before execution",
+        "files": {
+          "runner.py": 6,
+          "parser.py": 13,
+          "models.py": 4
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/validators.py",
+          "src/taskflow/hooks.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/models.py",
+          "src/taskflow/cli.py"
+        ]
+      }
+    ]
+  },
+  "graph": {
+    "graph": {
+      "files": 28,
+      "nodes": 432,
+      "edges": 1321,
+      "chunks": 167,
+      "graph_enabled": true,
+      "edge_types": {
+        "import": 133,
+        "read": 886,
+        "call": 295,
+        "inherits": 7
+      },
+      "parse_errors": [],
+      "embeddings_active": false,
+      "fallback": "disabled",
+      "embedding_stats": {}
+    },
+    "files": 13,
+    "file_hits_at_3": 6,
+    "file_hits_at_5": 8,
+    "symbols": 5,
+    "symbol_hits_at_5": 2,
+    "details": [
+      {
+        "query": "A transient error exhausts the allowed attempts one invocation too early",
+        "files": {
+          "runner.py": 1
+        },
+        "symbols": {
+          "_execute_with_retries": 1
+        },
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/config.py",
+          "src/taskflow/models.py",
+          "src/taskflow/serializers.py",
+          "src/taskflow/reporter.py"
+        ]
+      },
+      {
+        "query": "Repeated executions reuse an outdated answer after changing arguments or a dependency's value",
+        "files": {
+          "cache.py": 12,
+          "runner.py": 6
+        },
+        "symbols": {
+          "compute_key": null,
+          "_run_single_task": null
+        },
+        "first_five": [
+          "src/taskflow/cli.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/graph.py",
+          "src/taskflow/models.py",
+          "tests/test_cache.py"
+        ]
+      },
+      {
+        "query": "Preview which jobs would execute without invoking handlers, then emit a machine-readable summary from the command line",
+        "files": {
+          "cli.py": 13,
+          "reporter.py": 3,
+          "runner.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/hooks.py",
+          "src/taskflow/reporter.py",
+          "src/taskflow/serializers.py",
+          "src/taskflow/registry.py"
+        ]
+      },
+      {
+        "query": "A dependency diamond where two branches meet at a single child is incorrectly diagnosed as circular",
+        "files": {
+          "graph.py": 3
+        },
+        "symbols": {
+          "detect_cycles": null
+        },
+        "first_five": [
+          "src/taskflow/models.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/graph.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/cache.py"
+        ]
+      },
+      {
+        "query": "A trailing hash remark becomes part of the command value and repeated task names silently replace earlier ones",
+        "files": {
+          "parser.py": 1
+        },
+        "symbols": {
+          "parse_workflow": 1
+        },
+        "first_five": [
+          "src/taskflow/parser.py",
+          "src/taskflow/reporter.py",
+          "src/taskflow/registry.py",
+          "tests/test_cache.py",
+          "src/taskflow/runner.py"
+        ]
+      },
+      {
+        "query": "Simultaneous workers leak nested mutable state and return items in unpredictable order; shared storage races",
+        "files": {
+          "runner.py": 2,
+          "cache.py": 7
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/graph.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/config.py",
+          "src/taskflow/parser.py",
+          "src/taskflow/inspector.py"
+        ]
+      },
+      {
+        "query": "Allow a workflow step to depend on whether a predecessor failed, and validate its condition expression before execution",
+        "files": {
+          "runner.py": 4,
+          "parser.py": 10,
+          "models.py": 5
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/validators.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/hooks.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/models.py"
+        ]
+      }
+    ]
+  },
+  "dense_lexical": {
+    "graph": {
+      "files": 28,
+      "nodes": 432,
+      "edges": 1321,
+      "chunks": 167,
+      "graph_enabled": false,
+      "edge_types": {
+        "import": 133,
+        "read": 886,
+        "call": 295,
+        "inherits": 7
+      },
+      "parse_errors": [],
+      "embeddings_active": true,
+      "fallback": null,
+      "embedding_stats": {
+        "model": "jinaai/jina-embeddings-v2-base-code",
+        "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+        "chunks": 167,
+        "cache_hits": 167,
+        "computed": 0
+      }
+    },
+    "files": 13,
+    "file_hits_at_3": 9,
+    "file_hits_at_5": 10,
+    "symbols": 5,
+    "symbol_hits_at_5": 3,
+    "details": [
+      {
+        "query": "A transient error exhausts the allowed attempts one invocation too early",
+        "files": {
+          "runner.py": 1
+        },
+        "symbols": {
+          "_execute_with_retries": 1
+        },
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/models.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/validators.py",
+          "src/taskflow/cache.py"
+        ]
+      },
+      {
+        "query": "Repeated executions reuse an outdated answer after changing arguments or a dependency's value",
+        "files": {
+          "cache.py": 4,
+          "runner.py": 2
+        },
+        "symbols": {
+          "compute_key": 30,
+          "_run_single_task": 2
+        },
+        "first_five": [
+          "tests/test_cache.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/cli.py",
+          "src/taskflow/cache.py",
+          "src/taskflow/registry.py"
+        ]
+      },
+      {
+        "query": "Preview which jobs would execute without invoking handlers, then emit a machine-readable summary from the command line",
+        "files": {
+          "cli.py": 1,
+          "reporter.py": 2,
+          "runner.py": 3
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/cli.py",
+          "src/taskflow/reporter.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/registry.py",
+          "src/taskflow/inspector.py"
+        ]
+      },
+      {
+        "query": "A dependency diamond where two branches meet at a single child is incorrectly diagnosed as circular",
+        "files": {
+          "graph.py": 2
+        },
+        "symbols": {
+          "detect_cycles": 2
+        },
+        "first_five": [
+          "src/taskflow/models.py",
+          "src/taskflow/graph.py",
+          "tests/test_graph.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/inspector.py"
+        ]
+      },
+      {
+        "query": "A trailing hash remark becomes part of the command value and repeated task names silently replace earlier ones",
+        "files": {
+          "parser.py": 9
+        },
+        "symbols": {
+          "parse_workflow": 17
+        },
+        "first_five": [
+          "src/taskflow/registry.py",
+          "src/taskflow/cache.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/models.py",
+          "src/taskflow/scheduler.py"
+        ]
+      },
+      {
+        "query": "Simultaneous workers leak nested mutable state and return items in unpredictable order; shared storage races",
+        "files": {
+          "runner.py": 1,
+          "cache.py": 2
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/cache.py",
+          "tests/test_cache.py",
+          "src/taskflow/graph.py",
+          "src/taskflow/registry.py"
+        ]
+      },
+      {
+        "query": "Allow a workflow step to depend on whether a predecessor failed, and validate its condition expression before execution",
+        "files": {
+          "runner.py": 9,
+          "parser.py": 11,
+          "models.py": 3
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/validators.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/models.py",
+          "src/taskflow/cli.py",
+          "tests/test_graph.py"
+        ]
+      }
+    ]
+  },
+  "hybrid": {
+    "graph": {
+      "files": 28,
+      "nodes": 432,
+      "edges": 1321,
+      "chunks": 167,
+      "graph_enabled": true,
+      "edge_types": {
+        "import": 133,
+        "read": 886,
+        "call": 295,
+        "inherits": 7
+      },
+      "parse_errors": [],
+      "embeddings_active": true,
+      "fallback": null,
+      "embedding_stats": {
+        "model": "jinaai/jina-embeddings-v2-base-code",
+        "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+        "chunks": 167,
+        "cache_hits": 167,
+        "computed": 0
+      }
+    },
+    "files": 13,
+    "file_hits_at_3": 9,
+    "file_hits_at_5": 12,
+    "symbols": 5,
+    "symbol_hits_at_5": 4,
+    "details": [
+      {
+        "query": "A transient error exhausts the allowed attempts one invocation too early",
+        "files": {
+          "runner.py": 1
+        },
+        "symbols": {
+          "_execute_with_retries": 1
+        },
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/models.py",
+          "src/taskflow/validators.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/hooks.py"
+        ]
+      },
+      {
+        "query": "Repeated executions reuse an outdated answer after changing arguments or a dependency's value",
+        "files": {
+          "cache.py": 3,
+          "runner.py": 1
+        },
+        "symbols": {
+          "compute_key": 25,
+          "_run_single_task": 1
+        },
+        "first_five": [
+          "src/taskflow/runner.py",
+          "tests/test_cache.py",
+          "src/taskflow/cache.py",
+          "src/taskflow/cli.py",
+          "src/taskflow/registry.py"
+        ]
+      },
+      {
+        "query": "Preview which jobs would execute without invoking handlers, then emit a machine-readable summary from the command line",
+        "files": {
+          "cli.py": 2,
+          "reporter.py": 1,
+          "runner.py": 3
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/reporter.py",
+          "src/taskflow/cli.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/registry.py"
+        ]
+      },
+      {
+        "query": "A dependency diamond where two branches meet at a single child is incorrectly diagnosed as circular",
+        "files": {
+          "graph.py": 1
+        },
+        "symbols": {
+          "detect_cycles": 1
+        },
+        "first_five": [
+          "src/taskflow/graph.py",
+          "src/taskflow/models.py",
+          "tests/test_graph.py",
+          "src/taskflow/validators.py",
+          "src/taskflow/inspector.py"
+        ]
+      },
+      {
+        "query": "A trailing hash remark becomes part of the command value and repeated task names silently replace earlier ones",
+        "files": {
+          "parser.py": 4
+        },
+        "symbols": {
+          "parse_workflow": 5
+        },
+        "first_five": [
+          "src/taskflow/registry.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/cache.py",
+          "src/taskflow/parser.py",
+          "src/taskflow/models.py"
+        ]
+      },
+      {
+        "query": "Simultaneous workers leak nested mutable state and return items in unpredictable order; shared storage races",
+        "files": {
+          "runner.py": 1,
+          "cache.py": 2
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/cache.py",
+          "tests/test_cache.py",
+          "src/taskflow/graph.py",
+          "src/taskflow/scheduler.py"
+        ]
+      },
+      {
+        "query": "Allow a workflow step to depend on whether a predecessor failed, and validate its condition expression before execution",
+        "files": {
+          "runner.py": 4,
+          "parser.py": 11,
+          "models.py": 5
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/validators.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/cli.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/models.py"
+        ]
+      }
+    ]
+  }
+}

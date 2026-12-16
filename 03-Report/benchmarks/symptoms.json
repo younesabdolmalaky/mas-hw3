@@ -1,0 +1,9 @@
+[
+ ["A transient error exhausts the allowed attempts one invocation too early",["runner.py"],["_execute_with_retries"]],
+ ["Repeated executions reuse an outdated answer after changing arguments or a dependency's value",["cache.py","runner.py"],["compute_key","_run_single_task"]],
+ ["Preview which jobs would execute without invoking handlers, then emit a machine-readable summary from the command line",["cli.py","reporter.py","runner.py"],[]],
+ ["A dependency diamond where two branches meet at a single child is incorrectly diagnosed as circular",["graph.py"],["detect_cycles"]],
+ ["A trailing hash remark becomes part of the command value and repeated task names silently replace earlier ones",["parser.py"],["parse_workflow"]],
+ ["Simultaneous workers leak nested mutable state and return items in unpredictable order; shared storage races",["runner.py","cache.py"],[]],
+ ["Allow a workflow step to depend on whether a predecessor failed, and validate its condition expression before execution",["runner.py","parser.py","models.py"],[]]
+]

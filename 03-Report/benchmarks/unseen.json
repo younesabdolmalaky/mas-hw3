@@ -1,0 +1,9 @@
+[
+ ["Do we ever notify listeners before another try at an unsuccessful operation?",["runner.py","hooks.py"],[]],
+ ["How are persisted values looked up when a matching fingerprint is already stored on disk?",["cache.py"],[]],
+ ["Which component turns a finished pipeline into a markdown table for display?",["reporter.py"],[]],
+ ["Where does the scheduler compute groups of jobs that could be processed at the same time?",["scheduler.py"],[]],
+ ["Where do strings become integers or booleans when reading a workflow definition?",["parser.py"],["_coerce_value"]],
+ ["I want to see how the elapsed time per task is recorded and counted in the run metrics",["metrics.py"],[]],
+ ["Where is the list of parents for each workflow step assembled and sorted?",["graph.py"],[]]
+]

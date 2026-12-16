@@ -1,0 +1,7 @@
+# Keep memoized functions from colliding in a shared cache
+
+Two functions can share a cache and receive identical arguments. Both currently produce the same key with `hashkey`, so a cached invoice can be returned for a customer lookup. We can manually add a prefix, but a reusable key helper would make the pattern easier to apply consistently.
+
+Add a documented public helper `cachetools.keys.namespacedkey` and include it in the module's `__all__`. The first positional argument is a required hashable namespace. With no positional arguments, raise TypeError. Given a namespace and the wrapped function's arguments, return a key equivalent to `hashkey(namespace) + hashkey(*args, **kwargs)` with the same concrete type and memoized hashing behavior as `hashkey`. It should work with `functools.partial` and the existing `cached` decorator. Preserve keyword-order independence and allow the wrapped function to use a keyword named `namespace`. Keep compatibility with Python 3.7 by accepting `*args, **kwargs` without the positional-only slash syntax. Leave existing key helpers unchanged.
+
+Scope the change to src/cachetools/keys.py only. Required signature is exactly def namespacedkey(*args, **kwargs). A call with keyword arguments only (even namespace="abc") has zero positional arguments and must fail. Do not consume a wrapped function's keyword arguments. Do not change the exports of any other module.

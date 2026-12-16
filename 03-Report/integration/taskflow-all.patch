@@ -1,0 +1,460 @@
+diff --git a/src/taskflow/cache.py b/src/taskflow/cache.py
+index 4b2f2cc..ce3af13 100644
+--- a/src/taskflow/cache.py
++++ b/src/taskflow/cache.py
+@@ -4,6 +4,8 @@ from __future__ import annotations
+ 
+ import hashlib
+ import json
++import copy
++import threading
+ from pathlib import Path
+ from typing import Any, Dict, Optional
+ 
+@@ -18,6 +20,7 @@ class ResultCache:
+         self.cache_dir = Path(cache_dir) if cache_dir is not None else None
+         self.hits: int = 0
+         self.misses: int = 0
++        self._lock = threading.RLock()
+         if self.cache_dir is not None:
+             self.cache_dir.mkdir(parents=True, exist_ok=True)
+ 
+@@ -31,69 +34,83 @@ class ResultCache:
+         `upstream_outputs` is accepted as an optional mapping of upstream
+         task names to their produced outputs.
+         """
+-        payload = f"{task.name}:{task.command}"
++        payload_dict = {
++            "name": task.name,
++            "command": task.command,
++            "params": task.params,
++            "upstream": upstream_outputs or {},
++        }
++        payload = json.dumps(payload_dict, sort_keys=True, default=str)
+         return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+ 
+     def has(self, key: str) -> bool:
+         """Return True if key exists in memory or on disk."""
+-        if key in self._store:
+-            return True
+-        if self.cache_dir is not None:
+-            return (self.cache_dir / f"{key}.json").exists()
+-        return False
++        with self._lock:
++            if key in self._store:
++                return True
++            if self.cache_dir is not None:
++                return (self.cache_dir / f"{key}.json").exists()
++            return False
+ 
+     def get(self, key: str) -> Any:
+         """Retrieve a cached output value by key and record hit/miss stats."""
+-        if key in self._store:
+-            self.hits += 1
+-            return self._store[key]
+-        if self.cache_dir is not None:
+-            path = self.cache_dir / f"{key}.json"
+-            if path.exists():
+-                value = json.loads(path.read_text(encoding="utf-8"))
+-                self._store[key] = value
++        with self._lock:
++            if key in self._store:
+                 self.hits += 1
+-                return value
+-        self.misses += 1
+-        raise KeyError(f"Cache key not found: {key}")
++                return copy.deepcopy(self._store[key])
++            if self.cache_dir is not None:
++                path = self.cache_dir / f"{key}.json"
++                if path.exists():
++                    value = json.loads(path.read_text(encoding="utf-8"))
++                    self._store[key] = value
++                    self.hits += 1
++                    return copy.deepcopy(value)
++            self.misses += 1
++            raise KeyError(f"Cache key not found: {key}")
+ 
+     def set(self, key: str, value: Any) -> None:
+         """Store a task output value under the given key."""
+-        self._store[key] = value
+-        if self.cache_dir is not None:
+-            path = self.cache_dir / f"{key}.json"
+-            path.write_text(json.dumps(value, sort_keys=True), encoding="utf-8")
++        with self._lock:
++            deep_val = copy.deepcopy(value)
++            self._store[key] = deep_val
++            if self.cache_dir is not None:
++                path = self.cache_dir / f"{key}.json"
++                path.write_text(json.dumps(deep_val, sort_keys=True), encoding="utf-8")
+ 
+     def invalidate(self, key: str) -> bool:
+         """Remove a single key from memory and disk; return True if removed."""
+-        removed = key in self._store
+-        self._store.pop(key, None)
+-        if self.cache_dir is not None:
+-            path = self.cache_dir / f"{key}.json"
+-            if path.exists():
+-                path.unlink()
+-                removed = True
+-        return removed
++        with self._lock:
++            removed = key in self._store
++            self._store.pop(key, None)
++            if self.cache_dir is not None:
++                path = self.cache_dir / f"{key}.json"
++                if path.exists():
++                    path.unlink()
++                    removed = True
++            return removed
+ 
+     def clear(self) -> None:
+         """Remove all cached entries and reset counters."""
+-        self._store.clear()
+-        self.hits = 0
+-        self.misses = 0
+-        if self.cache_dir is not None and self.cache_dir.exists():
+-            for item in self.cache_dir.glob("*.json"):
+-                item.unlink()
++        with self._lock:
++            self._store.clear()
++            self.hits = 0
++            self.misses = 0
++            if self.cache_dir is not None and self.cache_dir.exists():
++                for item in self.cache_dir.glob("*.json"):
++                    item.unlink()
+ 
+     def size(self) -> int:
+         """Return the number of entries currently cached in memory."""
+-        return len(self._store)
++        with self._lock:
++            return len(self._store)
+ 
+     def stats(self) -> Dict[str, Any]:
+         """Return cache hit/miss summary statistics."""
+-        total = self.hits + self.misses
+-        return {
+-            "entries": self.size(),
+-            "hits": self.hits,
+-            "misses": self.misses,
+-            "hit_rate": round(self.hits / total, 4) if total > 0 else 0.0,
+-        }
++        with self._lock:
++            total = self.hits + self.misses
++            return {
++                "entries": self.size(),
++                "hits": self.hits,
++                "misses": self.misses,
++                "hit_rate": round(self.hits / total, 4) if total > 0 else 0.0,
++            }
+diff --git a/src/taskflow/cli.py b/src/taskflow/cli.py
+index b18c62c..fdb5ade 100644
+--- a/src/taskflow/cli.py
++++ b/src/taskflow/cli.py
+@@ -31,7 +31,7 @@ def _handle_run(args: argparse.Namespace) -> int:
+         cache=cache,
+         config=config,
+     )
+-    report = runner.run(workflow)
++    report = runner.run(workflow, dry_run=args.dry_run)
+     print(format_report(report, fmt=args.format))
+     return 0 if report.succeeded else 1
+ 
+@@ -81,7 +81,7 @@ def main(argv: Optional[List[str]] = None) -> int:
+     run_parser.add_argument("workflow_file", type=Path, help="Path to a .tfw or .json workflow.")
+     run_parser.add_argument(
+         "--format",
+-        choices=["text", "markdown"],
++        choices=["text", "markdown", "json"],
+         default="text",
+         help="Output format for the execution report.",
+     )
+@@ -102,6 +102,11 @@ def main(argv: Optional[List[str]] = None) -> int:
+         action="store_true",
+         help="Stop executing subsequent tasks after the first task failure.",
+     )
++    run_parser.add_argument(
++        "--dry-run",
++        action="store_true",
++        help="Preview the execution plan without running handlers.",
++    )
+ 
+     val_parser = subparsers.add_parser("validate", help="Validate a workflow file.")
+     val_parser.add_argument("workflow_file", type=Path, help="Path to a .tfw or .json workflow.")
+diff --git a/src/taskflow/graph.py b/src/taskflow/graph.py
+index 3c7c9d3..cae2540 100644
+--- a/src/taskflow/graph.py
++++ b/src/taskflow/graph.py
+@@ -84,7 +84,9 @@ class WorkflowGraph:
+                     raise CycleDetectedError(
+                         f"Cycle detected involving task '{node}' -> '{neighbor}'."
+                     )
+-                dfs(neighbor, path_seen)
++                if neighbor not in globally_seen:
++                    dfs(neighbor, path_seen)
++            path_seen.remove(node)
+ 
+         roots = self.get_roots()
+         for root in roots:
+diff --git a/src/taskflow/models.py b/src/taskflow/models.py
+index 15f9013..c69485e 100644
+--- a/src/taskflow/models.py
++++ b/src/taskflow/models.py
+@@ -64,6 +64,7 @@ class TaskSpec:
+     tags: list[str] = field(default_factory=list)
+     timeout_s: Optional[float] = None
+     description: str = ""
++    when: Optional[str] = None
+ 
+     def __post_init__(self) -> None:
+         if not self.name or not self.name.strip():
+diff --git a/src/taskflow/parser.py b/src/taskflow/parser.py
+index 94e088d..434ae7d 100644
+--- a/src/taskflow/parser.py
++++ b/src/taskflow/parser.py
+@@ -45,6 +45,8 @@ def parse_workflow(text: str) -> Workflow:
+             raise WorkflowParseError(
+                 f"Task '{current_task_name}' is missing required field 'command'."
+             )
++        if current_task_name in tasks:
++            raise WorkflowParseError(f"Duplicate task name: '{current_task_name}'.")
+         spec = TaskSpec(
+             name=current_task_name,
+             command=str(current_fields["command"]),
+@@ -55,14 +57,18 @@ def parse_workflow(text: str) -> Workflow:
+             tags=list(current_fields.get("tags", [])),
+             timeout_s=current_fields.get("timeout_s"),
+             description=str(current_fields.get("description", "")),
++            when=current_fields.get("when"),
+         )
+         tasks[current_task_name] = spec
+         current_task_name = None
+         current_fields = {}
+ 
+     for line_no, raw_line in enumerate(text.splitlines(), start=1):
++        # Strip inline comments
++        if "#" in raw_line:
++            raw_line = raw_line.split("#", 1)[0]
+         stripped = raw_line.strip()
+-        if not stripped or stripped.startswith("#"):
++        if not stripped:
+             continue
+ 
+         if stripped.startswith("workflow:"):
+@@ -137,6 +143,8 @@ def parse_workflow(text: str) -> Workflow:
+                 ) from exc
+         elif field_name == "cacheable":
+             current_fields["cacheable"] = bool(_coerce_value(field_val))
++        elif field_name == "when":
++            current_fields["when"] = field_val
+         elif field_name == "description":
+             current_fields["description"] = field_val
+         else:
+@@ -179,6 +187,7 @@ def parse_workflow_file(path: Path | str) -> Workflow:
+                     tags=item.get("tags", []),
+                     timeout_s=item.get("timeout_s"),
+                     description=item.get("description", ""),
++                    when=item.get("when"),
+                 )
+             )
+         return wf
+diff --git a/src/taskflow/reporter.py b/src/taskflow/reporter.py
+index a7471f5..a7fcbfe 100644
+--- a/src/taskflow/reporter.py
++++ b/src/taskflow/reporter.py
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import json
+ from typing import Any, Dict, List
+ 
+ from taskflow.models import ExecutionReport, TaskStatus
+@@ -69,12 +70,36 @@ def format_markdown(report: ExecutionReport) -> str:
+     return "\n".join(lines)
+ 
+ 
++def format_json(report: ExecutionReport) -> str:
++    """Render an ExecutionReport as a JSON string."""
++    data = {
++        "workflow_name": report.workflow_name,
++        "dry_run": report.dry_run,
++        "succeeded": report.succeeded,
++        "execution_order": report.execution_order,
++        "summary": compute_stats(report),
++        "tasks": {
++            name: {
++                "status": res.status.value,
++                "attempts": res.attempts,
++                "from_cache": res.from_cache,
++                "output": res.output,
++                "error": res.error,
++            }
++            for name, res in report.results.items()
++        },
++    }
++    return json.dumps(data, indent=2)
++
++
+ def format_report(report: ExecutionReport, fmt: str = "text") -> str:
+     """Format an ExecutionReport in the requested output format."""
+     if fmt == "text":
+         return format_text(report)
+     if fmt == "markdown":
+         return format_markdown(report)
++    if fmt == "json":
++        return format_json(report)
+     raise ValueError(
+-        f"Unsupported report format: '{fmt}'. Supported: 'text', 'markdown'."
++        f"Unsupported report format: '{fmt}'. Supported: 'text', 'markdown', 'json'."
+     )
+diff --git a/src/taskflow/runner.py b/src/taskflow/runner.py
+index e256b8a..eaf7e05 100644
+--- a/src/taskflow/runner.py
++++ b/src/taskflow/runner.py
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from concurrent.futures import ThreadPoolExecutor, as_completed
+ import time
+ from typing import Any, Callable, Dict, List, Optional
+@@ -17,6 +18,7 @@ from taskflow.models import (
+     Workflow,
+     WorkflowConfig,
+ )
++from taskflow.parser import _coerce_value
+ from taskflow.scheduler import ExecutionScheduler
+ 
+ TaskHandler = Callable[[Dict[str, Any], Dict[str, Any]], Any]
+@@ -59,11 +61,11 @@ class TaskRunner:
+         start = time.perf_counter()
+         last_error: Optional[str] = None
+         retries = task.max_retries if task.max_retries > 0 else self.config.default_retries
+-        max_attempts = max(1, retries)
++        max_attempts = retries + 1
+ 
+         for attempt in range(1, max_attempts + 1):
+             try:
+-                output = handler(dict(task.params), dict(upstream_outputs))
++                output = handler(copy.deepcopy(task.params), copy.deepcopy(upstream_outputs))
+                 elapsed_ms = (time.perf_counter() - start) * 1000.0
+                 return TaskResult(
+                     task_name=task.name,
+@@ -104,17 +106,30 @@ class TaskRunner:
+         results: Dict[str, TaskResult],
+     ) -> TaskResult:
+         """Execute, cache-hit, or skip a single task node."""
++        def skip(reason: str) -> TaskResult:
++            return TaskResult(task_name=task.name, status=TaskStatus.SKIPPED, error=reason, attempts=0)
++
+         failed_deps = [
+-            dep
+-            for dep in upstream_names
++            dep for dep in upstream_names
+             if results[dep].status not in (TaskStatus.SUCCESS, TaskStatus.CACHED)
+         ]
+-        if failed_deps:
++        if task.when is None:
++            if failed_deps:
++                return skip(f"Skipped due to upstream failure: {', '.join(failed_deps)}")
++        elif task.when == "on_failure":
++            if not any(results[dep].status == TaskStatus.FAILED for dep in upstream_names):
++                return skip("No upstream task failed")
++        elif task.when.startswith("upstream."):
++            name, operator, value = task.when.removeprefix("upstream.").partition("==")
++            name = name.strip()
++            if failed_deps or not operator or name not in upstream_names:
++                return skip("Unsatisfied upstream dependency")
++            if results[name].output != _coerce_value(value):
++                return skip("Upstream value did not match")
++        elif task.when != "always":
+             return TaskResult(
+-                task_name=task.name,
+-                status=TaskStatus.SKIPPED,
+-                error=f"Skipped due to upstream failure: {', '.join(failed_deps)}",
+-                attempts=0,
++                task_name=task.name, status=TaskStatus.FAILED,
++                error=f"Unknown condition: {task.when}", attempts=0,
+             )
+ 
+         upstream_outputs = {dep: results[dep].output for dep in upstream_names}
+@@ -126,7 +141,7 @@ class TaskRunner:
+ 
+         cache_key: Optional[str] = None
+         if self.cache is not None and self.config.enable_cache and task.cacheable:
+-            cache_key = self.cache.compute_key(task)
++            cache_key = self.cache.compute_key(task, upstream_outputs=upstream_outputs)
+             if self.cache.has(cache_key):
+                 cached_val = self.cache.get(cache_key)
+                 self.hooks.emit(
+@@ -164,7 +179,7 @@ class TaskRunner:
+         )
+         return result
+ 
+-    def run(self, workflow: Workflow) -> ExecutionReport:
++    def run(self, workflow: Workflow, dry_run: bool = False) -> ExecutionReport:
+         """Validate and execute a workflow end-to-end."""
+         workflow_start = time.perf_counter()
+         scheduler = ExecutionScheduler(workflow)
+@@ -178,10 +193,30 @@ class TaskRunner:
+         )
+ 
+         results: Dict[str, TaskResult] = {}
+-        recorded_order: List[str] = []
+-
+-        if self.config.max_workers > 1:
++        if dry_run:
++            for task_name in plan.topological_order:
++                res = TaskResult(
++                    task_name=task_name,
++                    status=TaskStatus.PENDING,
++                    output=None,
++                    attempts=0,
++                    from_cache=False,
++                )
++                results[task_name] = res
++        elif self.config.max_workers > 1:
+             for wave in plan.waves:
++                if self.config.fail_fast and scheduler.has_any_failure(results):
++                    for name in wave:
++                        res = TaskResult(
++                            task_name=name,
++                            status=TaskStatus.SKIPPED,
++                            error="Skipped due to fail_fast after earlier failure.",
++                            attempts=0,
++                        )
++                        results[name] = res
++                        collector.record(res)
++                    continue
++
+                 with ThreadPoolExecutor(max_workers=self.config.max_workers) as pool:
+                     future_map = {
+                         pool.submit(
+@@ -196,7 +231,6 @@ class TaskRunner:
+                         name = future_map[fut]
+                         res = fut.result()
+                         results[name] = res
+-                        recorded_order.append(name)
+                         collector.record(res)
+         else:
+             for task_name in plan.topological_order:
+@@ -211,9 +245,9 @@ class TaskRunner:
+                     task = workflow.get_task(task_name)
+                     res = self._run_single_task(task, graph.get_upstream(task_name), results)
+                 results[task_name] = res
+-                recorded_order.append(task_name)
+                 collector.record(res)
+ 
++        recorded_order = [n for n in plan.topological_order if n in results]
+         total_ms = (time.perf_counter() - workflow_start) * 1000.0
+         run_metrics = collector.finalize(total_ms)
+ 
+@@ -231,6 +265,6 @@ class TaskRunner:
+             results=results,
+             execution_order=recorded_order,
+             total_duration_ms=total_ms,
+-            dry_run=False,
++            dry_run=dry_run,
+             metrics=run_metrics.to_dict(),
+         )

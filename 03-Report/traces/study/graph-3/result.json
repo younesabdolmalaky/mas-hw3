@@ -1,0 +1,25 @@
+{
+  "located": true,
+  "valid_patch": true,
+  "public_passed": true,
+  "oracle_passed": null,
+  "reproduced": true,
+  "accepted": false,
+  "trace": "trace.jsonl",
+  "repo": "repo",
+  "status": "blocked",
+  "rounds": 2,
+  "paths": [
+    "src/taskflow/runner.py"
+  ],
+  "candidates": [
+    "src/taskflow/runner.py",
+    "src/taskflow/models.py",
+    "src/taskflow/hooks.py"
+  ],
+  "location_check": "labeled",
+  "error": "Call, token or estimated price cap reached before inference",
+  "tokens": 20583,
+  "calls": 4,
+  "trace_sha256": "02aa7dd5ec020d9ba0a33a1b550e37062d126877eff24615adbec0311388bf7a"
+}

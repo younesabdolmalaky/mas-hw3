@@ -1,0 +1,28 @@
+diff --git a/src/cachetools/keys.py b/src/cachetools/keys.py
+--- a/src/cachetools/keys.py
++++ b/src/cachetools/keys.py
+@@ -1,6 +1,6 @@
+ """Key functions for memoizing decorators."""
+ 
+-__all__ = ("hashkey", "methodkey", "typedkey", "typedmethodkey")
++__all__ = ("hashkey", "methodkey", "typedkey", "typedmethodkey", "namespacedkey")
+ 
+ 
+ class _HashedTuple(tuple):
+@@ -60,3 +60,16 @@
+ def typedmethodkey(self, *args, **kwargs):
+     """Return a typed cache key for use with cached methods."""
+     return typedkey(*args, **kwargs)
++
++
++def namespacedkey(*args, **kwargs):
++    """Return a namespaced cache key.
++
++    The first argument is a required hashable namespace.
++    """
++    if not args:
++        raise TypeError("namespacedkey() missing 1 required positional argument: 'namespace'")
++
++    namespace = args[0]
++    remaining_args = args[1:]
++    return hashkey(namespace) + hashkey(*remaining_args, **kwargs)

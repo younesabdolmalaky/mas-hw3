@@ -1,0 +1,139 @@
+{
+  "graph": {
+    "files": 28,
+    "nodes": 432,
+    "edges": 1321,
+    "chunks": 167,
+    "graph_enabled": true,
+    "edge_types": {
+      "import": 133,
+      "read": 886,
+      "call": 295,
+      "inherits": 7
+    },
+    "parse_errors": [],
+    "embeddings_active": true,
+    "fallback": null,
+    "embedding_stats": {
+      "model": "jinaai/jina-embeddings-v2-base-code",
+      "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+      "chunks": 167,
+      "cache_hits": 167,
+      "computed": 0
+    }
+  },
+  "variants": [
+    "python function returns cached result despite different input",
+    "python cache invalidation on input change"
+  ],
+  "usage": [
+    {
+      "role": "supervisor",
+      "event": "budget",
+      "model": "gemma-4-26b-a4b-it",
+      "max_calls": 2,
+      "max_tokens": 16000,
+      "usd_cap": null,
+      "price_per_million": null
+    },
+    {
+      "role": "translator",
+      "event": "generation",
+      "model": "gemma-4-26b-a4b-it",
+      "seconds": 0.62,
+      "tokens": 168,
+      "input_tokens": 147,
+      "output_tokens": 21,
+      "estimated_upper_usd": null,
+      "reason": "stop"
+    }
+  ],
+  "hits": [
+    {
+      "path": "src/taskflow/cache.py",
+      "start": 67,
+      "end": 76,
+      "kind": "method",
+      "symbol": "ResultCache.invalidate",
+      "snippet": "    def invalidate(self, key: str) -> bool:\n        \"\"\"Remove a single key from memory and disk; return True if removed.\"\"\"\n        removed = key in self._store\n        self._store.pop(key, None)\n        if self.cache_dir is not None:\n            path = self.cache_dir / f\"{key}.json\"\n            if path.exists():\n                path.unlink()\n                removed = True\n        return removed",
+      "context": "class ResultCache:",
+      "score": 0.19444444444444442,
+      "reasons": [
+        "BM25F: result",
+        "cosine 0.533",
+        "call from tests/test_cache.py:test_cache_set_get_invalidate_and_clear",
+        "search 1, position 4",
+        "search 2, position 1"
+      ]
+    },
+    {
+      "path": "src/taskflow/cache.py",
+      "start": 13,
+      "end": 15,
+      "kind": "class",
+      "symbol": "ResultCache",
+      "snippet": "class ResultCache:\n    \"\"\"In-memory (and optionally disk-backed) cache for TaskResult outputs.\"\"\"\n",
+      "context": "",
+      "score": 0.19090909090909092,
+      "reasons": [
+        "BM25F: result",
+        "cosine 0.494",
+        "called by test test_repeated_run_uses_cache",
+        "member from src/taskflow/cache.py:ResultCache.get",
+        "search 1, position 2",
+        "search 2, position 3"
+      ]
+    },
+    {
+      "path": "src/taskflow/cache.py",
+      "start": 45,
+      "end": 58,
+      "kind": "method",
+      "symbol": "ResultCache.get",
+      "snippet": "    def get(self, key: str) -> Any:\n        \"\"\"Retrieve a cached output value by key and record hit/miss stats.\"\"\"\n        if key in self._store:\n            self.hits += 1\n            return self._store[key]\n        if self.cache_dir is not None:\n            path = self.cache_dir / f\"{key}.json\"\n            if path.exists():\n                value = json.loads(path.read_text(encoding=\"utf-8\"))\n                self._store[key] = value\n                self.hits += 1\n                return value\n        self.misses += 1\n        raise KeyError(f\"Cache key not found: {key}\")",
+      "context": "class ResultCache:",
+      "score": 0.18803418803418803,
+      "reasons": [
+        "BM25F: cached, result",
+        "cosine 0.597",
+        "call from tests/test_cache.py:test_cache_set_get_invalidate_and_clear",
+        "search 1, position 1",
+        "search 2, position 5"
+      ]
+    },
+    {
+      "path": "src/taskflow/runner.py",
+      "start": 100,
+      "end": 165,
+      "kind": "method",
+      "symbol": "TaskRunner._run_single_task",
+      "snippet": "    def _run_single_task(\n        self,\n        task: TaskSpec,\n        upstream_names: List[str],\n        results: Dict[str, TaskResult],\n    ) -> TaskResult:\n        \"\"\"Execute, cache-hit, or skip a single task node.\"\"\"\n        failed_deps = [\n            dep\n            for dep in upstream_names\n            if results[dep].status not in (TaskStatus.SUCCESS, TaskStatus.CACHED)\n        ]\n        if failed_deps:\n            return TaskResult(\n                task_name=task.name,\n                status=TaskStatus.SKIPPED,\n                error=f\"Skipped due to upstream failure: {', '.join(failed_deps)}\",\n                attempts=0,\n            )\n\n        upstream_outputs = {dep: results[dep].output for dep in upstream_names}\n\n        self.hooks.emit(\n            HookEvent.BEFORE_TASK,\n            {\"task_name\": task.name, \"command\": task.command},\n        )\n\n        cache_key: Optional[str] = None\n        if self.cache is not None and self.config.enable_cache and task.cacheable:\n            cache_key = self.cache.compute_key(task)\n            if self.cache.has(cache_key):\n                cached_val = self.cache.get(cache_key)\n                self.hooks.emit(\n                    HookEvent.ON_CACHE_HIT,\n                    {\"task_name\": task.name, \"cache_key\": cache_key},\n                )\n                result = TaskResult(\n                    task_name=task.name,\n                    status=TaskStatus.CACHED,\n                    output=cached_val,\n                    attempts=0,\n                    duration_ms=0.0,\n                    from_cache=True,\n                )\n                self.hooks.emit(\n                    HookEvent.AFTER_TASK,\n                    {\"task_name\": task.name, \"status\": result.status.value},\n                )\n                return result\n\n        result = self._execute_with_retries(task, upstream_outputs)\n\n        if (\n            result.status == TaskStatus.SUCCESS\n            and self.cache is not None\n            and self.config.enable_cache\n            and task.cacheable\n            and cache_key is not None\n        ):\n            self.cache.set(cache_key, result.output)\n\n        self.hooks.emit(\n            HookEvent.AFTER_TASK,\n            {\"task_name\": task.name, \"status\": result.status.value},\n        )\n        return result",
+      "context": "class TaskRunner:",
+      "score": 0.16233766233766234,
+      "reasons": [
+        "BM25F: cached, result",
+        "cosine 0.427",
+        "inverse-call from src/taskflow/cache.py:ResultCache.get",
+        "search 1, position 3",
+        "search 2, position 6"
+      ]
+    },
+    {
+      "path": "tests/test_cache.py",
+      "start": 8,
+      "end": 28,
+      "kind": "function",
+      "symbol": "test_cache_set_get_invalidate_and_clear",
+      "snippet": "def test_cache_set_get_invalidate_and_clear(tmp_path):\n    cache = ResultCache(cache_dir=tmp_path)\n    task = TaskSpec(name=\"step1\", command=\"echo\")\n    key = cache.compute_key(task)\n\n    assert not cache.has(key)\n    cache.set(key, {\"value\": 42})\n    assert cache.has(key)\n    assert cache.get(key) == {\"value\": 42}\n\n    cache2 = ResultCache(cache_dir=tmp_path)\n    assert cache2.has(key)\n    assert cache2.get(key) == {\"value\": 42}\n    assert cache2.stats()[\"hits\"] == 1\n\n    assert cache2.invalidate(key) is True\n    assert not cache2.has(key)\n\n    cache2.set(key, {\"value\": 99})\n    cache2.clear()\n    assert not cache2.has(key)",
+      "context": "",
+      "score": 0.15,
+      "reasons": [
+        "BM25F: result",
+        "cosine 0.528",
+        "inverse-call from src/taskflow/cache.py:ResultCache.get",
+        "search 1, position 7",
+        "search 2, position 4"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,521 @@
+{
+  "lexical": {
+    "graph": {
+      "files": 28,
+      "nodes": 432,
+      "edges": 1321,
+      "chunks": 167,
+      "graph_enabled": false,
+      "edge_types": {
+        "import": 133,
+        "read": 886,
+        "call": 295,
+        "inherits": 7
+      },
+      "parse_errors": [],
+      "embeddings_active": false,
+      "fallback": "disabled",
+      "embedding_stats": {}
+    },
+    "files": 8,
+    "file_hits_at_3": 6,
+    "file_hits_at_5": 8,
+    "symbols": 1,
+    "symbol_hits_at_5": 0,
+    "details": [
+      {
+        "query": "Do we ever notify listeners before another try at an unsuccessful operation?",
+        "files": {
+          "runner.py": 5,
+          "hooks.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/hooks.py",
+          "src/taskflow/parser.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/config.py",
+          "src/taskflow/runner.py"
+        ]
+      },
+      {
+        "query": "How are persisted values looked up when a matching fingerprint is already stored on disk?",
+        "files": {
+          "cache.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/cache.py",
+          "tests/test_runner.py",
+          "workflows/sample_buggy.tfw",
+          "docs/ARCHITECTURE.md"
+        ]
+      },
+      {
+        "query": "Which component turns a finished pipeline into a markdown table for display?",
+        "files": {
+          "reporter.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/reporter.py",
+          "tests/test_reporter_cli.py",
+          "tests/test_runner.py",
+          "workflows/etl_pipeline.tfw",
+          "src/taskflow/__init__.py"
+        ]
+      },
+      {
+        "query": "Where does the scheduler compute groups of jobs that could be processed at the same time?",
+        "files": {
+          "scheduler.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/scheduler.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/reporter.py",
+          "src/taskflow/cache.py",
+          "src/taskflow/hooks.py"
+        ]
+      },
+      {
+        "query": "Where do strings become integers or booleans when reading a workflow definition?",
+        "files": {
+          "parser.py": 4
+        },
+        "symbols": {
+          "_coerce_value": 6
+        },
+        "first_five": [
+          "src/taskflow/models.py",
+          "src/taskflow/config.py",
+          "src/taskflow/registry.py",
+          "src/taskflow/parser.py",
+          "src/taskflow/serializers.py"
+        ]
+      },
+      {
+        "query": "I want to see how the elapsed time per task is recorded and counted in the run metrics",
+        "files": {
+          "metrics.py": 2
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/metrics.py",
+          "src/taskflow/hooks.py",
+          "src/taskflow/cli.py",
+          "src/taskflow/models.py"
+        ]
+      },
+      {
+        "query": "Where is the list of parents for each workflow step assembled and sorted?",
+        "files": {
+          "graph.py": 3
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/models.py",
+          "src/taskflow/registry.py",
+          "src/taskflow/graph.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/serializers.py"
+        ]
+      }
+    ]
+  },
+  "graph": {
+    "graph": {
+      "files": 28,
+      "nodes": 432,
+      "edges": 1321,
+      "chunks": 167,
+      "graph_enabled": true,
+      "edge_types": {
+        "import": 133,
+        "read": 886,
+        "call": 295,
+        "inherits": 7
+      },
+      "parse_errors": [],
+      "embeddings_active": false,
+      "fallback": "disabled",
+      "embedding_stats": {}
+    },
+    "files": 8,
+    "file_hits_at_3": 7,
+    "file_hits_at_5": 8,
+    "symbols": 1,
+    "symbol_hits_at_5": 0,
+    "details": [
+      {
+        "query": "Do we ever notify listeners before another try at an unsuccessful operation?",
+        "files": {
+          "runner.py": 4,
+          "hooks.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/hooks.py",
+          "src/taskflow/parser.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/config.py"
+        ]
+      },
+      {
+        "query": "How are persisted values looked up when a matching fingerprint is already stored on disk?",
+        "files": {
+          "cache.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/cache.py",
+          "src/taskflow/runner.py",
+          "tests/test_runner.py",
+          "workflows/sample_buggy.tfw",
+          "tests/test_cache.py"
+        ]
+      },
+      {
+        "query": "Which component turns a finished pipeline into a markdown table for display?",
+        "files": {
+          "reporter.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/reporter.py",
+          "src/taskflow/parser.py",
+          "tests/test_reporter_cli.py",
+          "tests/test_runner.py",
+          "src/taskflow/__init__.py"
+        ]
+      },
+      {
+        "query": "Where does the scheduler compute groups of jobs that could be processed at the same time?",
+        "files": {
+          "scheduler.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/scheduler.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/reporter.py",
+          "src/taskflow/cache.py",
+          "src/taskflow/graph.py"
+        ]
+      },
+      {
+        "query": "Where do strings become integers or booleans when reading a workflow definition?",
+        "files": {
+          "parser.py": 3
+        },
+        "symbols": {
+          "_coerce_value": 8
+        },
+        "first_five": [
+          "src/taskflow/models.py",
+          "src/taskflow/config.py",
+          "src/taskflow/parser.py",
+          "src/taskflow/registry.py",
+          "src/taskflow/serializers.py"
+        ]
+      },
+      {
+        "query": "I want to see how the elapsed time per task is recorded and counted in the run metrics",
+        "files": {
+          "metrics.py": 2
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/metrics.py",
+          "src/taskflow/hooks.py",
+          "src/taskflow/models.py",
+          "src/taskflow/cli.py"
+        ]
+      },
+      {
+        "query": "Where is the list of parents for each workflow step assembled and sorted?",
+        "files": {
+          "graph.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/graph.py",
+          "src/taskflow/models.py",
+          "src/taskflow/registry.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/serializers.py"
+        ]
+      }
+    ]
+  },
+  "dense_lexical": {
+    "graph": {
+      "files": 28,
+      "nodes": 432,
+      "edges": 1321,
+      "chunks": 167,
+      "graph_enabled": false,
+      "edge_types": {
+        "import": 133,
+        "read": 886,
+        "call": 295,
+        "inherits": 7
+      },
+      "parse_errors": [],
+      "embeddings_active": true,
+      "fallback": null,
+      "embedding_stats": {
+        "model": "jinaai/jina-embeddings-v2-base-code",
+        "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+        "chunks": 167,
+        "cache_hits": 167,
+        "computed": 0
+      }
+    },
+    "files": 8,
+    "file_hits_at_3": 8,
+    "file_hits_at_5": 8,
+    "symbols": 1,
+    "symbol_hits_at_5": 1,
+    "details": [
+      {
+        "query": "Do we ever notify listeners before another try at an unsuccessful operation?",
+        "files": {
+          "runner.py": 2,
+          "hooks.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/hooks.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/scheduler.py",
+          "tests/test_runner.py",
+          "src/taskflow/models.py"
+        ]
+      },
+      {
+        "query": "How are persisted values looked up when a matching fingerprint is already stored on disk?",
+        "files": {
+          "cache.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/cache.py",
+          "src/taskflow/metrics.py",
+          "src/taskflow/models.py",
+          "tests/test_cache.py",
+          "tests/test_runner.py"
+        ]
+      },
+      {
+        "query": "Which component turns a finished pipeline into a markdown table for display?",
+        "files": {
+          "reporter.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/reporter.py",
+          "tests/test_reporter_cli.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/serializers.py",
+          "src/taskflow/graph.py"
+        ]
+      },
+      {
+        "query": "Where does the scheduler compute groups of jobs that could be processed at the same time?",
+        "files": {
+          "scheduler.py": 2
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/metrics.py",
+          "src/taskflow/graph.py",
+          "src/taskflow/reporter.py"
+        ]
+      },
+      {
+        "query": "Where do strings become integers or booleans when reading a workflow definition?",
+        "files": {
+          "parser.py": 2
+        },
+        "symbols": {
+          "_coerce_value": 2
+        },
+        "first_five": [
+          "src/taskflow/config.py",
+          "src/taskflow/parser.py",
+          "src/taskflow/models.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/serializers.py"
+        ]
+      },
+      {
+        "query": "I want to see how the elapsed time per task is recorded and counted in the run metrics",
+        "files": {
+          "metrics.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/metrics.py",
+          "src/taskflow/hooks.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/reporter.py",
+          "src/taskflow/cache.py"
+        ]
+      },
+      {
+        "query": "Where is the list of parents for each workflow step assembled and sorted?",
+        "files": {
+          "graph.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/graph.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/models.py",
+          "src/taskflow/registry.py",
+          "src/taskflow/serializers.py"
+        ]
+      }
+    ]
+  },
+  "hybrid": {
+    "graph": {
+      "files": 28,
+      "nodes": 432,
+      "edges": 1321,
+      "chunks": 167,
+      "graph_enabled": true,
+      "edge_types": {
+        "import": 133,
+        "read": 886,
+        "call": 295,
+        "inherits": 7
+      },
+      "parse_errors": [],
+      "embeddings_active": true,
+      "fallback": null,
+      "embedding_stats": {
+        "model": "jinaai/jina-embeddings-v2-base-code",
+        "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+        "chunks": 167,
+        "cache_hits": 167,
+        "computed": 0
+      }
+    },
+    "files": 8,
+    "file_hits_at_3": 8,
+    "file_hits_at_5": 8,
+    "symbols": 1,
+    "symbol_hits_at_5": 1,
+    "details": [
+      {
+        "query": "Do we ever notify listeners before another try at an unsuccessful operation?",
+        "files": {
+          "runner.py": 2,
+          "hooks.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/hooks.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/scheduler.py",
+          "tests/test_runner.py",
+          "src/taskflow/models.py"
+        ]
+      },
+      {
+        "query": "How are persisted values looked up when a matching fingerprint is already stored on disk?",
+        "files": {
+          "cache.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/cache.py",
+          "tests/test_cache.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/models.py",
+          "src/taskflow/metrics.py"
+        ]
+      },
+      {
+        "query": "Which component turns a finished pipeline into a markdown table for display?",
+        "files": {
+          "reporter.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/reporter.py",
+          "src/taskflow/parser.py",
+          "tests/test_reporter_cli.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/models.py"
+        ]
+      },
+      {
+        "query": "Where does the scheduler compute groups of jobs that could be processed at the same time?",
+        "files": {
+          "scheduler.py": 2
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/runner.py",
+          "src/taskflow/scheduler.py",
+          "src/taskflow/graph.py",
+          "src/taskflow/metrics.py",
+          "src/taskflow/reporter.py"
+        ]
+      },
+      {
+        "query": "Where do strings become integers or booleans when reading a workflow definition?",
+        "files": {
+          "parser.py": 2
+        },
+        "symbols": {
+          "_coerce_value": 3
+        },
+        "first_five": [
+          "src/taskflow/config.py",
+          "src/taskflow/parser.py",
+          "src/taskflow/models.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/serializers.py"
+        ]
+      },
+      {
+        "query": "I want to see how the elapsed time per task is recorded and counted in the run metrics",
+        "files": {
+          "metrics.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/metrics.py",
+          "src/taskflow/runner.py",
+          "src/taskflow/hooks.py",
+          "src/taskflow/reporter.py",
+          "src/taskflow/cache.py"
+        ]
+      },
+      {
+        "query": "Where is the list of parents for each workflow step assembled and sorted?",
+        "files": {
+          "graph.py": 1
+        },
+        "symbols": {},
+        "first_five": [
+          "src/taskflow/graph.py",
+          "src/taskflow/inspector.py",
+          "src/taskflow/models.py",
+          "src/taskflow/registry.py",
+          "src/taskflow/serializers.py"
+        ]
+      }
+    ]
+  }
+}

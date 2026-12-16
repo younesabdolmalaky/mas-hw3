@@ -1,0 +1,26 @@
+{
+  "located": true,
+  "valid_patch": true,
+  "public_passed": true,
+  "oracle_passed": null,
+  "reproduced": true,
+  "accepted": true,
+  "trace": "trace.jsonl",
+  "repo": "repo",
+  "status": "verified",
+  "rounds": 1,
+  "paths": [
+    "src/cachetools/keys.py"
+  ],
+  "candidates": [
+    "src/cachetools/keys.py",
+    "src/cachetools/__init__.py",
+    "src/cachetools/func.py"
+  ],
+  "location_check": "labeled",
+  "title": "Keep memoized functions from colliding in a shared cache",
+  "commit": "7267a381ad4568a73f0926003da96cd7a039e243",
+  "tokens": 5534,
+  "calls": 3,
+  "trace_sha256": "b40ec974ab50330837b481af21670b0d6a2b827ef4d58e26b0fadef68a78737f"
+}

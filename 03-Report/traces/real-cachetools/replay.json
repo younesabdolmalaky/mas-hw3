@@ -1,0 +1,39 @@
+{
+  "before": {
+    "counts": {
+      "passed": 216
+    },
+    "passed": true,
+    "returncode": 0,
+    "sandbox": "macos"
+  },
+  "baseline_probe": {
+    "counts": {
+      "failed": 1,
+      "passed": 216
+    },
+    "passed": false,
+    "returncode": 1,
+    "sandbox": "macos"
+  },
+  "after": {
+    "counts": {
+      "passed": 216
+    },
+    "passed": true,
+    "returncode": 0,
+    "sandbox": "macos"
+  },
+  "with_probe": {
+    "counts": {
+      "passed": 217
+    },
+    "passed": true,
+    "returncode": 0,
+    "sandbox": "macos"
+  },
+  "paths": [
+    "src/cachetools/keys.py"
+  ],
+  "passed": true
+}
